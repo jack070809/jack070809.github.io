@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F1E45">
 <title>William Edouard-Lanao — Étudiant en BTS CIEL</title>
 <meta name="description" content="William Edouard-Lanao, étudiant en BTS CIEL (cybersécurité, informatique, électronique) au lycée Jean Rostand de Roubaix.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,6 +35,13 @@
   a { color: inherit; }
   :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 2px; }
   .wrap { width: min(100% - 2.5rem, var(--max)); margin-inline: auto; }
+  .skip {
+    position: fixed; left: 1rem; top: .6rem; z-index: 20;
+    padding: .6rem 1.1rem; border-radius: 999px;
+    background: var(--amber); color: var(--navy); font-weight: 650; text-decoration: none;
+    transform: translateY(-200%);
+  }
+  .skip:focus { transform: none; }
 
   /* ---------- Nav ---------- */
   .nav {
@@ -43,7 +51,8 @@
     color: var(--snow);
   }
   .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 3.75rem; }
-  .nav__brand { font-weight: 750; font-variation-settings: "wdth" 115; text-decoration: none; letter-spacing: .01em; }
+  .nav__brand { font-weight: 750; font-variation-settings: "wdth" 115; text-decoration: none; letter-spacing: .01em; transition: color .2s; }
+  .nav__brand:hover { color: var(--amber); }
   .nav ul { display: flex; gap: 1.75rem; list-style: none; }
   .nav ul a { text-decoration: none; font-size: .95rem; opacity: .8; transition: opacity .2s; }
   .nav ul a:hover { opacity: 1; }
@@ -100,6 +109,7 @@
     font-size: clamp(1.9rem, 3.4vw, 2.6rem); line-height: 1.05;
   }
   h3 { font-weight: 700; font-size: 1.2rem; line-height: 1.3; }
+  h2, h3 { text-wrap: balance; }
   .muted { color: var(--muted); }
 
   /* À propos */
@@ -164,8 +174,9 @@
   .lang__head span { color: var(--muted); }
   .meter { position: relative; height: 12px; border-radius: 999px; background: #DCE2EC; overflow: hidden; }
   .meter i {
-    position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit;
-    background: var(--navy); transition: width 1.4s cubic-bezier(.2, .8, .2, 1);
+    position: absolute; inset: 0; border-radius: inherit;
+    background: var(--navy); transform: translateX(-100%);
+    transition: transform 1.4s cubic-bezier(.2, .8, .2, 1);
   }
   .meter i::after {
     content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 12px; border-radius: 50%; background: var(--amber);
@@ -186,6 +197,7 @@
   .passion span { font-size: 1.25rem; font-weight: 700; font-variation-settings: "wdth" 110; }
   .passion .spin { transform-box: fill-box; transform-origin: center; }
   .passion:hover .spin { animation: spin 1.6s linear infinite; }
+  .passion .pluck { transform-box: fill-box; }
   .passion:hover .pluck { animation: pluck .12s ease-in-out 6 alternate; }
   .passion .flag { transform-box: fill-box; transform-origin: left center; }
   .passion:hover .flag { animation: wave .5s ease-in-out infinite alternate; }
@@ -194,22 +206,25 @@
   @keyframes wave { to { transform: skewY(-8deg) scaleX(.94); } }
 
   /* Contact */
-  .contact { background: var(--navy); color: var(--snow); padding-block: clamp(5rem, 12vw, 8.5rem) 3rem; }
+  .contact { background: var(--navy); color: var(--snow); padding-block: clamp(5rem, 12vw, 8.5rem) 5rem; }
   .contact h2 { color: var(--snow); }
   .contact__mail {
-    display: inline-block; margin-top: 1.5rem; font-weight: 700; font-variation-settings: "wdth" 108;
-    font-size: clamp(1.15rem, 4.2vw, 3rem); line-height: 1.15; text-decoration: none; word-break: break-word;
-    background: linear-gradient(var(--amber), var(--amber)) 0 100% / 0 3px no-repeat;
-    transition: background-size .35s ease;
+    position: relative; display: inline-block; margin-top: 1.5rem; font-weight: 700; font-variation-settings: "wdth" 108;
+    font-size: clamp(1.15rem, 4.2vw, 3rem); line-height: 1.15; text-decoration: none; overflow-wrap: anywhere;
   }
-  .contact__mail:hover, .contact__mail:focus-visible { background-size: 100% 3px; }
+  .contact__mail::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: var(--amber);
+    transform: scaleX(0); transform-origin: left; transition: transform .35s ease;
+  }
+  .contact__mail:hover::after, .contact__mail:focus-visible::after { transform: scaleX(1); }
   .contact dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 3.5rem; max-width: 52rem; }
   @media (max-width: 640px) { .contact dl { grid-template-columns: 1fr; } }
   .contact dt { font-size: .9rem; color: #9AA6C4; }
   .contact dd { font-size: 1.1rem; margin-top: .15rem; }
   .contact dd a { text-decoration-color: rgb(244 246 251 / .35); text-underline-offset: 3px; }
   .contact dd a:hover { text-decoration-color: var(--amber); }
-  footer { margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid rgb(244 246 251 / .15); font-size: .9rem; color: #9AA6C4; }
+  .site-footer { background: var(--navy); padding-bottom: 3rem; font-size: .9rem; color: #9AA6C4; }
+  .site-footer .wrap { padding-top: 1.5rem; border-top: 1px solid rgb(244 246 251 / .15); }
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -219,9 +234,11 @@
 </head>
 <body>
 
+<a class="skip" href="#contenu">Aller au contenu</a>
+
 <nav class="nav" aria-label="Navigation principale">
   <div class="wrap">
-    <a class="nav__brand" href="#top">William Edouard-Lanao</a>
+    <a class="nav__brand" href="#top" translate="no">William Edouard-Lanao</a>
     <ul>
       <li><a href="#apropos">À propos</a></li>
       <li><a href="#parcours">Parcours</a></li>
@@ -232,10 +249,11 @@
   </div>
 </nav>
 
-<header class="hero" id="top">
+<main id="contenu">
+<section class="hero" id="top">
   <canvas id="scope" aria-hidden="true"></canvas>
   <div class="wrap">
-    <h1 aria-label="William Edouard-Lanao">
+    <h1 aria-label="William Edouard-Lanao" translate="no">
       <span class="line" data-scramble aria-hidden="true">William</span>
       <span class="line" data-scramble aria-hidden="true">Edouard-Lanao</span>
     </h1>
@@ -248,16 +266,15 @@
       <a class="btn btn--ghost" href="https://www.linkedin.com/in/william-edouard-lanao" target="_blank" rel="noopener">Voir mon LinkedIn</a>
     </div>
   </div>
-  <p class="readout" aria-hidden="true">f = <span id="ro-f">0.00 Hz</span>A = <span id="ro-a">0.00 V</span></p>
-</header>
+  <p class="readout" aria-hidden="true">f&nbsp;= <span id="ro-f">0,00&nbsp;Hz</span>A&nbsp;= <span id="ro-a">0,00&nbsp;V</span></p>
+</section>
 
-<main>
   <section class="block" id="apropos">
     <div class="wrap grid">
       <h2>À propos</h2>
       <div>
         <div class="about">
-          <div class="portrait"><img src="assets/william.jpg" alt="Portrait de William Edouard-Lanao" width="371" height="371"></div>
+          <div class="portrait"><img src="assets/william.jpg" alt="Portrait de William Edouard-Lanao" width="371" height="371" loading="lazy" decoding="async"></div>
           <div>
             <p>Je suis en 2e année de BTS CIEL (Cybersécurité, Informatique, Électronique) au lycée Jean Rostand de Roubaix, après un bac général au lycée Raymond Queneau de Villeneuve d’Ascq.</p>
             <p>J’aime comprendre comment les systèmes fonctionnent et comment on les protège. C’est ce qui m’a amené à choisir la cryptographie comme sujet de grand oral, et c’est ce que je travaille aujourd’hui en Python, en PHP, en SQL et sous Linux.</p>
@@ -300,7 +317,7 @@
           <div class="t-date">Sept. 2025<span class="t-kind">Expérience</span></div>
           <div class="t-body">
             <h3>Hôte de caisse</h3>
-            <p class="t-where">Castorama, Bondues</p>
+            <p class="t-where"><span translate="no">Castorama</span>, Bondues</p>
             <ul>
               <li>Rigueur et polyvalence</li>
               <li>Contact avec le client</li>
@@ -314,7 +331,7 @@
             <p class="t-where">Lycée Raymond Queneau, Villeneuve d’Ascq</p>
             <blockquote>
               <cite>Question de grand oral, spécialité NSI</cite>
-              <p>En quoi la cryptographie a-t-elle un impact dans notre système bancaire ?</p>
+              <p>En quoi la cryptographie a-t-elle un impact dans notre système bancaire&nbsp;?</p>
             </blockquote>
           </div>
         </li>
@@ -322,7 +339,7 @@
           <div class="t-date">Déc. 2021<span class="t-kind">Expérience</span></div>
           <div class="t-body">
             <h3>Stage d’observation de troisième</h3>
-            <p class="t-where">Supermarché Match, Villeneuve d’Ascq</p>
+            <p class="t-where">Supermarché <span translate="no">Match</span>, Villeneuve d’Ascq</p>
             <ul>
               <li>Découverte du fonctionnement d’un supermarché</li>
               <li>Travail en équipe</li>
@@ -342,19 +359,19 @@
         <div class="skills">
           <div>
             <h3>Programmation</h3>
-            <ul><li>Python</li><li>PHP</li></ul>
+            <ul translate="no"><li>Python</li><li>PHP</li></ul>
           </div>
           <div>
             <h3>Web et données</h3>
-            <ul><li>HTML, CSS</li><li>SQL</li></ul>
+            <ul translate="no"><li>HTML, CSS</li><li>SQL</li></ul>
           </div>
           <div>
             <h3>Systèmes</h3>
-            <ul><li>Linux<small>débutant</small></li></ul>
+            <ul><li><span translate="no">Linux</span><small>débutant</small></li></ul>
           </div>
         </div>
 
-        <div class="langs" aria-label="Langues">
+        <div class="langs">
           <h3 class="muted" style="font-size:1rem;font-weight:600">Langues</h3>
           <div class="lang">
             <div class="lang__head"><strong>Français</strong><span>Langue maternelle</span></div>
@@ -391,7 +408,7 @@
           <svg viewBox="0 0 56 56" aria-hidden="true">
             <path d="M33 23c-3-6-14-6-16 1-4 1-9 5-8 12 1 9 12 13 19 9 5-3 6-8 5-12 3-2 3-6 0-10z"/>
             <circle cx="22" cy="33" r="4"/>
-            <path class="pluck" d="M24 31 47 8"/>
+            <g class="pluck"><path d="M24 31 47 8"/></g>
             <path d="M44 5l6 6"/>
           </svg>
           <span>Guitare</span>
@@ -417,20 +434,23 @@
       </ul>
     </div>
   </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <h2>Contact</h2>
+      <a class="contact__mail" href="mailto:william.edouardlanao@gmail.com" translate="no">william.edouardlanao@gmail.com</a>
+      <dl>
+        <div><dt>Téléphone</dt><dd><a href="tel:+33645446112">06&nbsp;45&nbsp;44&nbsp;61&nbsp;12</a></dd></div>
+        <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/william-edouard-lanao" target="_blank" rel="noopener" translate="no">william-edouard-lanao</a></dd></div>
+        <div><dt>Localisation</dt><dd>Forest-sur-Marque&nbsp;(59)</dd></div>
+      </dl>
+    </div>
+  </section>
 </main>
 
-<section class="contact" id="contact">
-  <div class="wrap">
-    <h2>Contact</h2>
-    <a class="contact__mail" href="mailto:william.edouardlanao@gmail.com">william.edouardlanao@gmail.com</a>
-    <dl>
-      <div><dt>Téléphone</dt><dd><a href="tel:+33645446112">06 45 44 61 12</a></dd></div>
-      <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/william-edouard-lanao" target="_blank" rel="noopener">william-edouard-lanao</a></dd></div>
-      <div><dt>Localisation</dt><dd>Forest-sur-Marque (59)</dd></div>
-    </dl>
-    <footer>© 2026 William Edouard-Lanao</footer>
-  </div>
-</section>
+<footer class="site-footer">
+  <div class="wrap">© 2026 <span translate="no">William Edouard-Lanao</span></div>
+</footer>
 
 <script>
 (() => {
@@ -462,33 +482,29 @@
   const roA = document.getElementById('ro-a');
   const h1 = hero.querySelector('h1');
   const lede = hero.querySelector('.hero__lede');
-  let W = 0, H = 0, dpr = 1, mid = 0, room = 0;
+  const nf = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let W = 0, H = 0, dpr = 1, mid = 0, room = 0, heroTop = 0;
+  let clock = 0, progress = 0, shownF = '', shownA = '';
   const target = { f: 1.6, a: .55 }, cur = { f: 1.6, a: .55 };
 
+  // Every layout read happens here, on resize only.
   // The trace runs in the gap between the name and the intro text.
   const resize = () => {
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = cv.clientWidth; H = cv.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const top = hero.getBoundingClientRect().top;
-    const a = h1.getBoundingClientRect().bottom - top;
-    const b = lede.getBoundingClientRect().top - top;
+    const r = hero.getBoundingClientRect();
+    heroTop = r.top + scrollY;
+    const a = h1.getBoundingClientRect().bottom - r.top;
+    const b = lede.getBoundingClientRect().top - r.top;
     mid = (a + b) / 2;
     room = (b - a) / 2 - 10;
   };
-  document.fonts && document.fonts.ready.then(resize);
-  resize();
-  addEventListener('resize', () => { resize(); if (reduce) draw(0, 1); });
 
-  hero.addEventListener('pointermove', e => {
-    const r = hero.getBoundingClientRect();
-    target.f = 0.8 + ((e.clientX - r.left) / r.width) * 3.2;
-    target.a = 0.2 + (1 - (e.clientY - r.top) / r.height) * 0.75;
-  });
-  hero.addEventListener('pointerleave', () => { target.f = 1.6; target.a = .55; });
-
-  const draw = (t, reveal) => {
+  const draw = () => {
+    const t = clock / 1000;
+    const reveal = 1 - Math.pow(1 - progress, 3);
     ctx.clearRect(0, 0, W, H);
 
     // graticule
@@ -527,37 +543,72 @@
     }
     ctx.restore();
 
-    roF.textContent = (cur.f * 1.5).toFixed(2) + ' Hz';
-    roA.textContent = (cur.a * 2).toFixed(2) + ' V';
+    // Write the readout only when its value changes.
+    const f = nf.format(cur.f * 1.5) + ' Hz';
+    const v = nf.format(cur.a * 2) + ' V';
+    if (f !== shownF) roF.textContent = shownF = f;
+    if (v !== shownA) roA.textContent = shownA = v;
   };
 
-  if (reduce) { draw(0, 1); return; }
+  const redraw = () => { resize(); if (!running) draw(); };
+  let running = false;
+  resize();
+  addEventListener('resize', redraw);
+  document.fonts && document.fonts.ready.then(redraw);
 
-  let visible = true, raf = 0;
-  const t0 = performance.now();
+  if (reduce) { progress = 1; draw(); return; }
+
+  // The trace moves while it draws in, and while someone moves the pointer over it.
+  // It settles and stops 4 s after the last movement, so it never loops on its own.
+  let visible = true, last = 0, lastInput = performance.now();
   const loop = now => {
+    const dt = last ? Math.min(now - last, 50) : 0;
+    last = now;
+    clock += dt;
+    progress = Math.min(1, progress + dt / 1500);
     cur.f += (target.f - cur.f) * .05;
     cur.a += (target.a - cur.a) * .05;
-    const reveal = Math.min(1, Math.max(0, (now - t0 - 250) / 1500));
-    draw(now / 1000, 1 - Math.pow(1 - reveal, 3));
-    raf = visible ? requestAnimationFrame(loop) : 0;
+    draw();
+    if (visible && (progress < 1 || now - lastInput < 4000)) requestAnimationFrame(loop);
+    else { running = false; last = 0; }
   };
-  raf = requestAnimationFrame(loop);
+  const start = () => {
+    if (running || !visible) return;
+    running = true;
+    requestAnimationFrame(loop);
+  };
+
+  hero.addEventListener('pointermove', e => {
+    target.f = 0.8 + (e.clientX / W) * 3.2;
+    target.a = 0.2 + (1 - (e.pageY - heroTop) / H) * 0.75;
+    lastInput = performance.now();
+    start();
+  });
+  hero.addEventListener('pointerleave', () => {
+    target.f = 1.6; target.a = .55;
+    lastInput = performance.now();
+    start();
+  });
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
-    if (visible && !raf) raf = requestAnimationFrame(loop);
+    if (visible) start();
   }).observe(hero);
+  start();
 })();
 
 /* ---------- Language meters fill when scrolled into view ---------- */
 (() => {
-  const bars = document.querySelectorAll('.meter i');
-  const fill = el => el.style.width = el.dataset.level + '%';
-  if (!('IntersectionObserver' in window)) return bars.forEach(fill);
+  // Observe the track, not the bar: the bar starts translated out of its clipped track.
+  const meters = document.querySelectorAll('.meter');
+  const fill = m => {
+    const bar = m.querySelector('i');
+    bar.style.transform = `translateX(${bar.dataset.level - 100}%)`;
+  };
+  if (!('IntersectionObserver' in window)) return meters.forEach(fill);
   const io = new IntersectionObserver(entries => entries.forEach(e => {
     if (e.isIntersecting) { fill(e.target); io.unobserve(e.target); }
   }), { threshold: .6 });
-  bars.forEach(b => io.observe(b));
+  meters.forEach(m => io.observe(m));
 })();
 </script>
 </body>
