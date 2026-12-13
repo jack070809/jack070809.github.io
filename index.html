@@ -8,7 +8,7 @@
 <meta name="description" content="William Edouard-Lanao, étudiant en BTS CIEL (cybersécurité, informatique, électronique) au lycée Jean Rostand de Roubaix.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@80..125,300..820&display=swap" rel="stylesheet">
 <style>
   :root {
     --navy: #0F1E45;
@@ -20,6 +20,11 @@
     --amber: #FFB23F;
     --snow: #F4F6FB;
     --max: 72rem;
+    /* Motion tokens: press feedback, hover states, one-time reveals. */
+    --t-press: .15s;
+    --t-hover: .25s;
+    --t-reveal: 1.4s;
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
@@ -50,13 +55,30 @@
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     color: var(--snow);
   }
-  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 3.75rem; }
-  .nav__brand { font-weight: 750; font-variation-settings: "wdth" 115; text-decoration: none; letter-spacing: .01em; transition: color .2s; }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 3.75rem; }
+  .nav__brand, .nav ul a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .nav__brand { flex-shrink: 0; font-weight: 750; font-variation-settings: "wdth" 115; letter-spacing: .01em; transition: color var(--t-hover); }
   .nav__brand:hover { color: var(--amber); }
-  .nav ul { display: flex; gap: 1.75rem; list-style: none; }
-  .nav ul a { text-decoration: none; font-size: .95rem; opacity: .8; transition: opacity .2s; }
-  .nav ul a:hover { opacity: 1; }
-  @media (max-width: 720px) { .nav ul li:not(:last-child) { display: none; } }
+  .nav ul { position: relative; display: flex; gap: 1.25rem; list-style: none; }
+  .nav ul a { position: relative; padding-inline: .25rem; font-size: .95rem; white-space: nowrap; opacity: .8; transition: opacity var(--t-hover); }
+  .nav ul a:hover, .nav ul a:active, .nav ul a[aria-current] { opacity: 1; }
+  /* Section currently in view */
+  .nav ul a::after {
+    content: ""; position: absolute; left: .25rem; right: .25rem; bottom: 8px; height: 2px; border-radius: 2px;
+    background: var(--amber); transform: scaleX(0); transition: transform var(--t-hover) var(--ease-out);
+  }
+  .nav ul a[aria-current]::after { transform: scaleX(1); }
+  /* Small screens: every section stays in the bar, which scrolls sideways if it has to. */
+  @media (max-width: 720px) {
+    .nav__brand { display: none; }
+    .nav ul {
+      flex: 1; justify-content: space-between; gap: 1rem;
+      padding: 6px; margin-inline: -6px;
+      overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    }
+    .nav ul::-webkit-scrollbar { display: none; }
+    .nav ul a { font-size: .9rem; }
+  }
 
   /* ---------- Hero ---------- */
   .hero {
@@ -81,10 +103,17 @@
   }
   .hero__lede strong { color: var(--snow); font-weight: 650; }
   .hero__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+  /* Short screens (phones in landscape): keep the intro and the buttons on screen. */
+  @media (max-height: 520px) {
+    .hero { padding-block: 4.5rem 1.5rem; }
+    .hero h1 { font-size: clamp(2.2rem, 6vw, 3.25rem); }
+    .hero__lede { margin-top: 5rem; font-size: 1.05rem; }
+    .hero__actions { margin-top: 1.25rem; }
+  }
   .btn {
     display: inline-flex; align-items: center; height: 3rem; padding-inline: 1.4rem;
     border-radius: 999px; font-weight: 650; text-decoration: none; font-size: 1rem;
-    transition: transform .15s ease, background-color .2s;
+    transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover), border-color var(--t-hover);
   }
   .btn:active { transform: scale(.97); }
   .btn--primary { background: var(--amber); color: var(--navy); }
@@ -176,7 +205,7 @@
   .meter i {
     position: absolute; inset: 0; border-radius: inherit;
     background: var(--navy); transform: translateX(-100%);
-    transition: transform 1.4s cubic-bezier(.2, .8, .2, 1);
+    transition: transform var(--t-reveal) var(--ease-out);
   }
   .meter i::after {
     content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 12px; border-radius: 50%; background: var(--amber);
@@ -190,17 +219,19 @@
   .passion {
     display: flex; flex-direction: column; gap: 1.1rem; padding: 1.5rem 1.25rem 1.25rem;
     border: 1.5px solid var(--rule); border-radius: 14px; cursor: default;
-    transition: border-color .25s, background-color .25s;
+    -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    transition: border-color var(--t-hover), background-color var(--t-hover);
   }
-  .passion:hover { border-color: var(--navy); background: #E6EAF2; }
+  /* Hover on desktop, press-and-hold on touch screens. */
+  .passion:is(:hover, :active) { border-color: var(--navy); background: #E6EAF2; }
   .passion svg { width: 3.5rem; height: 3.5rem; stroke: var(--navy); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
   .passion span { font-size: 1.25rem; font-weight: 700; font-variation-settings: "wdth" 110; }
   .passion .spin { transform-box: fill-box; transform-origin: center; }
-  .passion:hover .spin { animation: spin 1.6s linear infinite; }
+  .passion:is(:hover, :active) .spin { animation: spin 1.6s linear infinite; }
   .passion .pluck { transform-box: fill-box; }
-  .passion:hover .pluck { animation: pluck .12s ease-in-out 6 alternate; }
+  .passion:is(:hover, :active) .pluck { animation: pluck .12s ease-in-out 6 alternate; }
   .passion .flag { transform-box: fill-box; transform-origin: left center; }
-  .passion:hover .flag { animation: wave .5s ease-in-out infinite alternate; }
+  .passion:is(:hover, :active) .flag { animation: wave .5s ease-in-out infinite alternate; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes pluck { to { transform: translateX(1.5px); } }
   @keyframes wave { to { transform: skewY(-8deg) scaleX(.94); } }
@@ -209,19 +240,25 @@
   .contact { background: var(--navy); color: var(--snow); padding-block: clamp(5rem, 12vw, 8.5rem) 5rem; }
   .contact h2 { color: var(--snow); }
   .contact__mail {
-    position: relative; display: inline-block; margin-top: 1.5rem; font-weight: 700; font-variation-settings: "wdth" 108;
-    font-size: clamp(1.15rem, 4.2vw, 3rem); line-height: 1.15; text-decoration: none; overflow-wrap: anywhere;
+    display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; margin-top: 1.5rem;
+    font-weight: 700; font-variation-settings: "wdth" 108;
+    font-size: clamp(1.15rem, 4.2vw, 3rem); line-height: 1.15; text-decoration: none;
   }
-  .contact__mail::after {
+  .contact__mail span { position: relative; min-width: 0; overflow-wrap: anywhere; }
+  .contact__mail span::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: var(--amber);
-    transform: scaleX(0); transform-origin: left; transition: transform .35s ease;
+    transform: scaleX(0); transform-origin: left; transition: transform var(--t-hover) var(--ease-out);
   }
-  .contact__mail:hover::after, .contact__mail:focus-visible::after { transform: scaleX(1); }
+  .contact__mail:hover span::after, .contact__mail:focus-visible span::after { transform: scaleX(1); }
   .contact dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 3.5rem; max-width: 52rem; }
   @media (max-width: 640px) { .contact dl { grid-template-columns: 1fr; } }
   .contact dt { font-size: .9rem; color: #9AA6C4; }
   .contact dd { font-size: 1.1rem; margin-top: .15rem; }
-  .contact dd a { text-decoration-color: rgb(244 246 251 / .35); text-underline-offset: 3px; }
+  .contact dd a {
+    display: inline-flex; align-items: center; min-height: 44px;
+    text-decoration-color: rgb(244 246 251 / .35); text-underline-offset: 3px;
+    transition: text-decoration-color var(--t-hover);
+  }
   .contact dd a:hover { text-decoration-color: var(--amber); }
   .site-footer { background: var(--navy); padding-bottom: 3rem; font-size: .9rem; color: #9AA6C4; }
   .site-footer .wrap { padding-top: 1.5rem; border-top: 1px solid rgb(244 246 251 / .15); }
@@ -438,7 +475,7 @@
   <section class="contact" id="contact">
     <div class="wrap">
       <h2>Contact</h2>
-      <a class="contact__mail" href="mailto:william.edouardlanao@gmail.com" translate="no">william.edouardlanao@gmail.com</a>
+      <a class="contact__mail" href="mailto:william.edouardlanao@gmail.com" translate="no"><span>william.edouardlanao@gmail.com</span></a>
       <dl>
         <div><dt>Téléphone</dt><dd><a href="tel:+33645446112">06&nbsp;45&nbsp;44&nbsp;61&nbsp;12</a></dd></div>
         <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/william-edouard-lanao" target="_blank" rel="noopener" translate="no">william-edouard-lanao</a></dd></div>
@@ -565,7 +602,7 @@
     const dt = last ? Math.min(now - last, 50) : 0;
     last = now;
     clock += dt;
-    progress = Math.min(1, progress + dt / 1500);
+    progress = Math.min(1, progress + dt / 1400); // matches --t-reveal
     cur.f += (target.f - cur.f) * .05;
     cur.a += (target.a - cur.a) * .05;
     draw();
@@ -610,6 +647,41 @@
   }), { threshold: .6 });
   meters.forEach(m => io.observe(m));
 })();
+
+/* ---------- Highlight the section in view in the nav ---------- */
+(() => {
+  if (!('IntersectionObserver' in window)) return;
+  const list = document.querySelector('.nav ul');
+  const links = new Map([...list.querySelectorAll('a')].map(a => [a.hash.slice(1), a]));
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const inBand = new Set();
+  let atEnd = false, current;
+
+  const update = () => {
+    // The contact section is short: once the footer shows, it is the section in view.
+    const id = atEnd ? 'contact' : [...inBand].at(-1);
+    if (id === current) return;
+    current = id;
+    links.forEach((a, key) => key === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    const a = links.get(id);
+    if (a && list.scrollWidth > list.clientWidth) {
+      list.scrollTo({ left: a.offsetLeft - (list.clientWidth - a.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' });
+    }
+  };
+
+  // A section is "in view" when it crosses a thin band just above the middle of the screen.
+  const band = new IntersectionObserver(entries => {
+    entries.forEach(e => e.isIntersecting ? inBand.add(e.target.id) : inBand.delete(e.target.id));
+    update();
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => band.observe(s));
+
+  new IntersectionObserver(([e]) => { atEnd = e.isIntersecting; update(); })
+    .observe(document.querySelector('.site-footer'));
+})();
+
+/* Lets a tap trigger the :active state (passion icons) in iOS Safari. */
+document.addEventListener('touchstart', () => {}, { passive: true });
 </script>
 </body>
 </html>
