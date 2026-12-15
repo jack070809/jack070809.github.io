@@ -4,22 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0F1E45">
-<title>William Edouard-Lanao — Étudiant en BTS CIEL</title>
-<meta name="description" content="William Edouard-Lanao, étudiant en BTS CIEL (cybersécurité, informatique, électronique) au lycée Jean Rostand de Roubaix.">
+<title>William Edouard-Lanao, alternance en cybersécurité dès septembre 2027</title>
+<meta name="description" content="William Edouard-Lanao termine un BTS CIEL au lycée Jean Rostand de Roubaix et cherche une alternance en cybersécurité à partir de septembre 2027.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@80..125,300..820&display=swap" rel="stylesheet">
 <script>
-  // Intro (assets/intro/) : MacBook, iPad ou iPhone selon l'écran. Jouée à chaque visite, sauf
-  // avec ?sans-intro dans l'adresse ou en arrivant par un lien vers une section (ex. …/#contact).
-  if (!/[?&]sans-intro\b/.test(location.search) && location.hash.length < 2) document.documentElement.classList.add('intro-on', 'ph-load');
+  // Intro (assets/intro/) : MacBook, iPad ou iPhone selon l'écran. Jouée à la première visite seulement
+  // (retenue dans le navigateur), jamais avec ?sans-intro ni en arrivant par un lien vers une section
+  // (ex. …/#contact). ?intro la rejoue toujours (lien « Revoir l'intro » du pied de page).
+  (function () {
+    var q = location.search, vue = false;
+    try { vue = localStorage.getItem('intro-vue') === '1'; } catch (e) {}
+    if (/[?&]intro\b/.test(q) || (!vue && !/[?&]sans-intro\b/.test(q) && location.hash.length < 2)) {
+      document.documentElement.classList.add('intro-on', 'ph-load');
+    }
+  })();
 </script>
 <script nomodule>document.documentElement.classList.remove('intro-on', 'ph-load');</script>
 <link rel="stylesheet" href="assets/intro/intro.css">
 <script type="importmap">{ "imports": { "three": "./assets/vendor/three.min.js" } }</script>
-<link rel="modulepreload" href="assets/intro/intro.js">
-<link rel="modulepreload" href="assets/intro/device.js">
-<link rel="modulepreload" href="assets/vendor/three.min.js">
+<script>
+  // la 3D n'est téléchargée que si l'intro est jouée
+  if (document.documentElement.classList.contains('intro-on')) {
+    ['assets/intro/intro.js', 'assets/intro/device.js', 'assets/vendor/three.min.js'].forEach(function (h) {
+      var l = document.createElement('link'); l.rel = 'modulepreload'; l.href = h; document.head.appendChild(l);
+    });
+  }
+</script>
 <style>
   :root {
     --navy: #0F1E45;
@@ -38,7 +50,11 @@
     --ease-out: cubic-bezier(.2, .8, .2, 1);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+  html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; touch-action: manipulation; }
+  /* Pas d’effet élastique en bout de page à la souris ; au doigt, on garde le comportement natif */
+  @media (pointer: fine) { html { overscroll-behavior: none; } }
+  /* Flash au toucher ambré plutôt que le gris par défaut d’iOS */
+  a, button { -webkit-tap-highlight-color: rgb(255 178 63 / .25); }
   body {
     font-family: "Archivo", system-ui, sans-serif;
     font-variation-settings: "wdth" 100;
@@ -57,7 +73,7 @@
     background: var(--amber); color: var(--navy); font-weight: 650; text-decoration: none;
     transform: translateY(-200%);
   }
-  .skip:focus { transform: none; }
+  .skip:focus-visible { transform: none; }
 
   /* ---------- Nav ---------- */
   .nav {
@@ -167,6 +183,8 @@
   .facts h3 { font-size: 1rem; color: var(--muted); font-weight: 600; margin-bottom: .5rem; }
   .facts ul { list-style: none; }
   .facts li { padding-block: .3rem; border-bottom: 1px solid var(--rule); }
+  /* la preuve sous la qualité */
+  .facts li span { display: block; font-size: .9rem; color: var(--muted); }
 
   /* Parcours */
   .timeline { list-style: none; position: relative; }
@@ -225,18 +243,17 @@
   .scale span { text-align: right; }
 
   /* Passions */
-  .passions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; list-style: none; }
-  @media (max-width: 820px) { .passions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* Même traitement que Compétences : les noms en grand, l'icône à côté, un filet entre les lignes */
+  .passions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; list-style: none; }
+  @media (max-width: 640px) { .passions { grid-template-columns: 1fr; } }
   .passion {
-    display: flex; flex-direction: column; gap: 1.1rem; padding: 1.5rem 1.25rem 1.25rem;
-    border: 1.5px solid var(--rule); border-radius: 14px; cursor: default;
+    display: flex; align-items: center; gap: 1.1rem; padding: 1.1rem 0;
+    border-bottom: 1px solid var(--rule); cursor: default; /* filet sous chaque ligne, comme les listes d’À propos */
     -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-    transition: border-color var(--t-hover), background-color var(--t-hover);
   }
-  /* Hover on desktop, press-and-hold on touch screens. */
-  .passion:is(:hover, :active) { border-color: var(--navy); background: #E6EAF2; }
-  .passion svg { width: 3.5rem; height: 3.5rem; stroke: var(--navy); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-  .passion span { font-size: 1.25rem; font-weight: 700; font-variation-settings: "wdth" 110; }
+  .passion svg { flex: none; width: 2.75rem; height: 2.75rem; stroke: var(--navy); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .passion span { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; font-variation-settings: "wdth" 110; line-height: 1.15; }
+  /* Survol sur ordinateur, appui long au doigt : l'icône s'anime */
   .passion .spin { transform-box: fill-box; transform-origin: center; }
   .passion:is(:hover, :active) .spin { animation: spin 1.6s linear infinite; }
   .passion .pluck { transform-box: fill-box; }
@@ -250,6 +267,7 @@
   /* Contact */
   .contact { background: var(--navy); color: var(--snow); padding-block: clamp(5rem, 12vw, 8.5rem) 5rem; }
   .contact h2 { color: var(--snow); }
+  .contact__lead { max-width: 36rem; margin-top: .75rem; font-size: 1.15rem; line-height: 1.5; color: #C9D2E8; }
   .contact__mail {
     display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; margin-top: 1.5rem;
     font-weight: 700; font-variation-settings: "wdth" 108;
@@ -274,6 +292,8 @@
   .site-footer { background: var(--navy); padding-bottom: 3rem; font-size: .9rem; color: #9AA6C4; }
   .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgb(244 246 251 / .15); }
   .replay { text-decoration-color: rgb(154 166 196 / .4); text-underline-offset: 3px; transition: color var(--t-hover), text-decoration-color var(--t-hover); }
+  /* zone cliquable agrandie (44 px de haut) sans décaler la mise en page */
+  .replay { display: inline-block; padding: 12px 6px; margin: -12px -6px; }
   .replay:hover { color: var(--snow); text-decoration-color: var(--amber); }
 
   @media (prefers-reduced-motion: reduce) {
@@ -288,12 +308,11 @@
 <div class="i-loader" id="iLoader" aria-hidden="true">
   <div class="i-loader__mark">
     <span class="i-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 17c2.4-7 4.8-7 7.2 0s4.8 7 7.2 0c1.6-4.6 3.2-5.6 5.6-3" fill="none" stroke="#FFB23F" stroke-width="2.2" stroke-linecap="round"/></svg></span>
-    <span class="i-loader__brand" translate="no">William Edouard-Lanao</span>
   </div>
   <div class="i-loader__count" id="iLoaderCount">0</div>
 </div>
 
-<button class="i-skip" id="iSkip" type="button">Passer l’intro <span aria-hidden="true">↗</span></button>
+<button class="i-skip" id="iSkip" type="button">Passer l’intro</button>
 
 <section class="i-mac" id="iMac" aria-label="Introduction : connectez-vous à l’appareil">
   <div class="i-mac__stage" id="iStage">
@@ -328,8 +347,7 @@
     </div>
   </div>
   <p class="i-brand i-chrome" style="--d:1.1s"><span class="i-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 17c2.4-7 4.8-7 7.2 0s4.8 7 7.2 0c1.6-4.6 3.2-5.6 5.6-3" fill="none" stroke="#FFB23F" stroke-width="2.2" stroke-linecap="round"/></svg></span><span translate="no">William Edouard-Lanao</span></p>
-  <p class="i-intro i-chrome" style="--d:1.25s"><strong>Portfolio</strong> — étudiant en 2e année de BTS CIEL au lycée Jean Rostand de Roubaix. Cybersécurité, informatique, électronique.</p>
-  <p class="i-side i-chrome" style="--d:1.35s" aria-hidden="true">Roubaix — BTS CIEL — 2025 / 2027</p>
+  <p class="i-intro i-chrome" style="--d:1.25s">Étudiant en <span translate="no">BTS CIEL</span> à Roubaix, je cherche une alternance en cybersécurité pour septembre&nbsp;2027.</p>
   <p class="i-hint i-chrome" style="--d:1.6s" aria-hidden="true">Connectez-vous pour entrer</p>
 </section>
 
@@ -390,11 +408,10 @@
       <span class="line" data-scramble aria-hidden="true">Edouard-Lanao</span>
     </h1>
     <p class="hero__lede">
-      <strong>Étudiant en 2e année de BTS CIEL</strong> au lycée Jean Rostand de Roubaix.
-      Cybersécurité, informatique et électronique.
+      Étudiant en 2e année de <span translate="no">BTS CIEL</span> à Roubaix, <strong>je cherche une alternance en cybersécurité à partir de septembre&nbsp;2027.</strong>
     </p>
     <div class="hero__actions">
-      <a class="btn btn--primary" href="#contact">Me contacter</a>
+      <a class="btn btn--primary" href="#contact">Discuter d’une alternance</a>
       <a class="btn btn--ghost" href="https://www.linkedin.com/in/william-edouard-lanao" target="_blank" rel="noopener">Voir mon LinkedIn</a>
     </div>
   </div>
@@ -408,21 +425,22 @@
         <div class="about">
           <div class="portrait"><img src="assets/william.jpg" alt="Portrait de William Edouard-Lanao" width="371" height="371" loading="lazy" decoding="async"></div>
           <div>
-            <p>Je suis en 2e année de BTS CIEL (Cybersécurité, Informatique, Électronique) au lycée Jean Rostand de Roubaix, après un bac général au lycée Raymond Queneau de Villeneuve d’Ascq.</p>
+            <p>Je suis en 2e année de <span translate="no">BTS CIEL</span> (Cybersécurité, Informatique, Électronique) au lycée Jean Rostand de Roubaix, après un bac général au lycée Raymond Queneau de Villeneuve d’Ascq.</p>
             <p>J’aime comprendre comment les systèmes fonctionnent et comment on les protège. C’est ce qui m’a amené à choisir la cryptographie comme sujet de grand oral, et c’est ce que je travaille aujourd’hui en Python, en PHP, en SQL et sous Linux.</p>
+            <p>Après mon BTS, je veux me spécialiser en cybersécurité en alternance, pour apprendre au sein d’une équipe qui protège de vrais systèmes.</p>
           </div>
         </div>
         <div class="facts">
           <div>
             <h3>Qualités</h3>
             <ul>
-              <li>Curiosité</li>
-              <li>Gestion du stress</li>
-              <li>Sens de l’organisation</li>
+              <li>Curiosité <span>la cryptographie, choisie comme sujet de grand oral</span></li>
+              <li>Gestion du stress <span>la caisse chez Castorama</span></li>
+              <li>Sens de l’organisation <span>des événements locaux organisés en stage</span></li>
             </ul>
           </div>
           <div>
-            <h3>Utile</h3>
+            <h3>En plus</h3>
             <ul>
               <li>Permis B</li>
               <li>PSC1 (premiers secours)</li>
@@ -440,9 +458,9 @@
         <li class="is-now">
           <div class="t-date">2025 – 2027<span class="t-kind">Formation</span></div>
           <div class="t-body">
-            <h3>BTS CIEL, 2e année en cours</h3>
+            <h3><span translate="no">BTS CIEL</span>, 2e année en cours</h3>
             <p class="t-where">Lycée Jean Rostand, Roubaix</p>
-            <p>Cybersécurité, Informatique, Électronique.</p>
+            <p>Diplôme prévu en juin&nbsp;2027.</p>
           </div>
         </li>
         <li>
@@ -451,8 +469,8 @@
             <h3>Hôte de caisse</h3>
             <p class="t-where"><span translate="no">Castorama</span>, Bondues</p>
             <ul>
-              <li>Rigueur et polyvalence</li>
-              <li>Contact avec le client</li>
+              <li>Encaissement et relation client</li>
+              <li>Polyvalence en magasin</li>
             </ul>
           </div>
         </li>
@@ -474,9 +492,7 @@
             <p class="t-where">Supermarché <span translate="no">Match</span>, Villeneuve d’Ascq</p>
             <ul>
               <li>Découverte du fonctionnement d’un supermarché</li>
-              <li>Travail en équipe</li>
-              <li>Observation et assistance sur différentes tâches logistiques</li>
-              <li>Participation au développement de la marque via l’organisation de la communication et d’événements locaux</li>
+              <li>Aide à la logistique et à l’organisation d’événements locaux</li>
             </ul>
           </div>
         </li>
@@ -570,6 +586,7 @@
   <section class="contact" id="contact">
     <div class="wrap">
       <h2>Contact</h2>
+      <p class="contact__lead">Vous cherchez un alternant en cybersécurité pour septembre&nbsp;2027&nbsp;? Écrivez-moi ou appelez-moi.</p>
       <a class="contact__mail" href="mailto:william.edouardlanao@gmail.com" translate="no"><span>william.edouardlanao@gmail.com</span></a>
       <dl>
         <div><dt>Téléphone</dt><dd><a href="tel:+33645446112">06&nbsp;45&nbsp;44&nbsp;61&nbsp;12</a></dd></div>
@@ -581,7 +598,7 @@
 </main>
 
 <footer class="site-footer">
-  <div class="wrap"><span>© 2026 <span translate="no">William Edouard-Lanao</span></span><a class="replay" href="./">Revoir l’intro</a></div>
+  <div class="wrap"><span>© 2026 <span translate="no">William Edouard-Lanao</span></span><a class="replay" href="./?intro">Revoir l’intro</a></div>
 </footer>
 
 </div><!-- /.site -->

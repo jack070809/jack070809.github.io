@@ -17,6 +17,7 @@ html.intro-on .i-desk, html.intro-on .i-top { display: block; }
 
 .i-logo { display: inline-flex; color: var(--snow); }
 .i-logo svg { width: 1.9em; height: 1.9em; }
+.i-loader .i-logo svg { width: 44px; height: 44px; } /* seul au centre pendant le chargement */
 
 /* ───────────────────────── CHARGEMENT ───────────────────────── */
 .i-loader {
@@ -27,10 +28,6 @@ html.intro-on .i-desk, html.intro-on .i-top { display: block; }
 .i-loader__mark {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%;
   display: grid; justify-items: center; gap: 14px; font-size: 20px;
-}
-.i-loader__brand {
-  font-size: 11px; font-weight: 600; letter-spacing: .4em; text-transform: uppercase;
-  color: rgb(244 246 251 / .7); white-space: nowrap;
 }
 .i-loader__count, .hud__count {
   position: absolute; right: clamp(18px, 4vw, 56px); bottom: clamp(14px, 3vh, 40px);
@@ -52,6 +49,10 @@ html:not(.ph-load) .i-loader { opacity: 0; visibility: hidden; pointer-events: n
   transition: opacity .5s ease 1.2s, visibility .5s 1.2s, border-color var(--t-hover), top .4s var(--ease-out);
 }
 .i-skip:hover { border-color: var(--snow); }
+/* 44 px de haut au doigt (téléphone, tablette) */
+@media (pointer: coarse) { .i-skip { height: 44px; padding-inline: 18px; font-size: 14px; } }
+/* Pendant l'intro, le lien « Aller au contenu » du site viserait une page inactive : on le retire */
+html.intro-on .skip { display: none; }
 html.ph-mac .i-skip, html.ph-dive .i-skip, html.ph-desk .i-skip, html.ph-build .i-skip { opacity: 1; visibility: visible; }
 html.ph-desk .i-skip, html.ph-build .i-skip { top: 40px; transition-delay: 0s; }
 html.dev-phone.ph-desk .i-skip, html.dev-phone.ph-build .i-skip { top: 58px; }
@@ -84,27 +85,22 @@ html.is-leaving .i-skip { opacity: 0; }
 .i-brand { top: 18px; left: 24px; display: flex; align-items: center; gap: 10px; height: 38px; font-weight: 700; font-size: 15px; font-variation-settings: "wdth" 115; letter-spacing: .01em; }
 .i-brand .i-logo svg { width: 28px; height: 28px; }
 .i-intro { left: 24px; bottom: 24px; max-width: 21rem; font-size: 14px; line-height: 1.5; color: #C9D2E8; }
-.i-intro strong { color: var(--snow); font-weight: 650; }
-.i-side {
-  right: 18px; top: 50%; margin-top: -9rem; writing-mode: vertical-rl;
-  font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: rgb(201 210 232 / .6);
-}
 .i-hint {
   left: 50%; bottom: 24px; translate: -50% 0; display: flex; align-items: center; gap: 10px;
-  font-size: 11px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: rgb(255 178 63 / .92); white-space: nowrap;
+  font-size: 14px; font-weight: 600; letter-spacing: .01em; color: rgb(255 178 63 / .95); white-space: nowrap;
 }
 .i-hint::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); animation: i-pulse 1.6s ease-in-out infinite; }
 @keyframes i-pulse { 50% { opacity: .25; } }
 @media (max-width: 1100px) { .i-intro { display: none; } }
 @media (max-width: 720px) {
-  .i-intro, .i-side { display: none; }
+  .i-intro { display: none; }
   .i-brand span:last-child { font-size: 13px; }
 }
 @media (max-width: 520px) { .i-brand span:last-child { display: none; } }
 
 /* Connexion : on quitte le portable */
 html.ph-dive .i-mac .i-chrome { opacity: 0; transition-delay: 0s; transition-duration: .35s; }
-.i-mac.is-signing .i-hint, .i-mac.is-signing .i-intro, .i-mac.is-signing .i-side { opacity: 0; transition-delay: 0s; transition-duration: .4s; }
+.i-mac.is-signing .i-hint, .i-mac.is-signing .i-intro { opacity: 0; transition-delay: 0s; transition-duration: .4s; }
 .i-mac.is-out { opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility .3s; }
 .i-mac.is-out, .i-mac.is-out * { pointer-events: none !important; }
 
@@ -271,7 +267,7 @@ html.ph-build .folder.is-open { opacity: 0; }
 .desk__hint {
   position: absolute; left: 50%; bottom: 28px; translate: -50% 0;
   display: flex; align-items: center; gap: 10px;
-  font-size: 11px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: rgb(255 255 255 / .8);
+  font-size: 14px; font-weight: 600; letter-spacing: .01em; color: rgb(255 255 255 / .85);
   opacity: 0; white-space: nowrap;
 }
 .desk__hint::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); animation: i-pulse 1.6s ease-in-out infinite; }
@@ -305,7 +301,7 @@ html.ph-build .hud { opacity: 1; }
 .hud__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgb(244 246 251 / .12); }
 .hud__bar i { position: absolute; inset: 0; background: var(--amber); transform-origin: 0 50%; transform: scaleX(0); }
 @media (max-width: 640px) {
-  .hud__log { font-size: 11px; max-width: 64vw; bottom: 20px; }
+  .hud__log { font-size: 12px; max-width: 70vw; bottom: 20px; }
   .hud__title { font-size: 12px; }
   .hud__title > span { display: none; }
 }

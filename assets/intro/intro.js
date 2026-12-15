@@ -6,7 +6,8 @@
 //   → clic sur le dossier : la page se construit en 5 s (plan + blocs qui tombent + caméra qui se redresse)
 //   → le site normal, prêt à être parcouru.
 // Le site (index.html) ne dépend pas de ce fichier : si l'intro échoue, la page reste utilisable.
-// Débogage : ?vitesse=0.25 ralentit tout, ?figer=2500 fige la construction à 2,5 s, ?sans-intro la saute.
+// Jouée à la première visite seulement ; ?intro la rejoue, ?sans-intro la saute.
+// Débogage : ?vitesse=0.25 ralentit tout, ?figer=2500 fige la construction à 2,5 s.
 window.__intro = true;
 
 const html = document.documentElement;
@@ -41,6 +42,9 @@ function pickDevice() {
 const DEVICE = pickDevice();
 const PORTRAIT = innerHeight > innerWidth;
 const NAMES = { mac: 'MacBook', tablet: 'iPad', phone: 'iPhone' };
+// « du MacBook » mais « de l’iPad » : l’article dépend de la première lettre
+const DU = { mac: 'du MacBook', tablet: 'de l’iPad', phone: 'de l’iPhone' };
+const AU = { mac: 'au MacBook', tablet: 'à l’iPad', phone: 'à l’iPhone' };
 html.classList.add(`dev-${DEVICE}`);
 let aborted = false;   // « Passer l'intro » / Échap
 let finished = false;
@@ -59,12 +63,18 @@ const frame = () => new Promise((r) => requestAnimationFrame(r));
 const until = async (fn) => { while (!fn()) await frame(); };
 
 /** Joue une animation de `ms` millisecondes : fn(t) à chaque image, t en ms. */
-function play(ms, fn) {
+/** rush : { on } ; dès que rush.on passe à true, le reste de l'animation se joue en 250 ms. */
+function play(ms, fn, rush = null) {
   return new Promise((resolve) => {
     const t0 = performance.now();
+    let r0 = 0, tr = 0;
     const step = (now) => {
       if (aborted) return resolve(false);
-      const t = Math.min(ms, (now - t0) * SPEED);
+      let t = Math.min(ms, (now - t0) * SPEED);
+      if (rush?.on) {
+        if (!r0) { r0 = now; tr = t; }
+        t = Math.min(ms, tr + (ms - tr) * Math.min(1, (now - r0) / 250));
+      }
       fn(t);
       if (t < ms) requestAnimationFrame(step);
       else resolve(true);
@@ -222,6 +232,12 @@ async function reveal() {
   dev.start();
   html.classList.replace('ph-load', 'ph-mac');
   el.mac.classList.add('is-in');
+  // un clic pendant l'apparition la termine tout de suite (on n'attend pas la fin pour se connecter)
+  const rush = { on: false };
+  const hurry = () => { rush.on = true; };
+  const hurryKey = (e) => { if (e.key === 'Enter' || e.key === ' ') hurry(); };
+  el.mac.addEventListener('click', hurry);
+  window.addEventListener('keydown', hurryKey);
   await play(2500, (t) => {
     const c = expoOut(seg(t, 100, 1600));
     el.stage.style.clipPath = c < 1 ? `inset(${((1 - c) * 48).toFixed(2)}% 0 0 0)` : '';
@@ -230,7 +246,9 @@ async function reveal() {
     dev.setIntro(seg(t, 0, 2400));
     dev.setOpen(easeInOut(seg(t, 250, 2150)));
     setScreen(easeOut(seg(t, 1300, 2300)));
-  });
+  }, rush);
+  el.mac.removeEventListener('click', hurry);
+  window.removeEventListener('keydown', hurryKey);
   el.stage.style.clipPath = '';
   el.stage.style.filter = '';
 }
@@ -247,7 +265,19 @@ function waitClick(target) {
 
 // Au clic sur « Se connecter » : l'identifiant et le mot de passe se tapent tout seuls.
 // Rien n'est vérifié ni envoyé : c'est un décor, le mot de passe n'est que des points.
-const LOGIN = 'william';
+// Identifiant tiré au hasard à chaque visite (ex. cyber_lynx42, nova.kernel, ghost-node7)
+const LOGIN = randomLogin();
+
+function randomLogin() {
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  const first = ['neo', 'cyber', 'ghost', 'pixel', 'byte', 'root', 'echo', 'nova', 'zero', 'alpha',
+    'delta', 'shadow', 'quantum', 'binary', 'hex', 'proto', 'vector', 'silent', 'neon', 'astro'];
+  const second = ['fox', 'wolf', 'node', 'core', 'hawk', 'lynx', 'runner', 'pilot', 'raven', 'kernel',
+    'spark', 'shell', 'cipher', 'orbit', 'storm', 'signal', 'flux', 'falcon', 'circuit', 'tiger'];
+  const sep = pick(['', '_', '.', '-']);
+  const digits = Math.random() < 0.6 ? String(Math.floor(Math.random() * (Math.random() < 0.5 ? 100 : 1000))) : '';
+  return `${pick(first)}${sep}${pick(second)}${digits}`;
+}
 const PASSWORD = '•'.repeat(8);
 const LEAN = { mac: 0.6, tablet: 0.55, phone: 0.6 }; // part du chemin vers l'écran pendant la saisie
 
@@ -473,7 +503,7 @@ async function build() {
   el.site.style.setProperty('--drop', `${Math.round(Math.min(1400, 280 / iso.s))}px`);
   el.site.style.transform = camCSS(start);
   el.log.textContent = '';
-  logLine('›', `index.html · ${blocks.length} blocs à assembler`);
+  logLine('›', `index.html : ${blocks.length} blocs à assembler`);
   await frame();
   await frame();
 
@@ -500,7 +530,7 @@ async function build() {
         d.b.classList.add('b-hit');
         rects[d.i].classList.add('is-hit');
         const n = d.b.querySelectorAll('li').length;
-        logLine(`✓ ${blockTag(d.b)}`, `${blockTitle(d.b)}${n ? ` · ${n} élément${n > 1 ? 's' : ''}` : ''}`);
+        logLine(`✓ ${blockTag(d.b)}`, `${blockTitle(d.b)}${n ? `, ${n} élément${n > 1 ? 's' : ''}` : ''}`);
         if (d.b.id === 'competences') fillMeters(true);
       }
     }
@@ -539,6 +569,13 @@ function finish() {
   resetSite();
   html.classList.remove('intro-on', 'is-leaving', 'ph-load', 'ph-mac', 'ph-dive', 'ph-desk', 'ph-build');
   html.classList.add('intro-done');
+  // intro vue (ou passée) : les visites suivantes arrivent directement sur le site
+  try { localStorage.setItem('intro-vue', '1'); } catch { /* stockage indisponible : l'intro sera rejouée */ }
+  if (params.has('intro')) {
+    params.delete('intro');
+    const qs = params.toString();
+    history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
+  }
   el.cam.inert = false;
   el.cam.removeAttribute('aria-hidden');
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -571,7 +608,7 @@ function onKey(e) { if (e.key === 'Escape') skip(); }
 // ─────────────────────────────────────────────────────────────
 async function main() {
   el.vscreen.classList.add(`vs-${DEVICE}`);
-  el.mac.setAttribute('aria-label', `Introduction : connectez-vous à l'${NAMES[DEVICE]}`);
+  el.mac.setAttribute('aria-label', `Introduction : connectez-vous ${AU[DEVICE]}`);
   el.cam.inert = true;
   el.cam.setAttribute('aria-hidden', 'true');
   history.scrollRestoration = 'manual';
@@ -589,7 +626,7 @@ async function main() {
 
   await reveal();
   if (aborted) return;
-  el.status.textContent = `Écran de connexion de l'${NAMES[DEVICE]} : ${coarse ? 'touchez' : 'cliquez sur'} « Se connecter ».`;
+  el.status.textContent = `Écran de connexion ${DU[DEVICE]} : ${coarse ? 'touchez' : 'cliquez sur'} « Se connecter ».`;
   await waitClick(el.vscreen);
   if (aborted) return;
   await signIn();
