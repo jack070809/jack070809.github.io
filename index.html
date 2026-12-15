@@ -9,6 +9,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@80..125,300..820&display=swap" rel="stylesheet">
+<script>
+  // Intro (assets/intro/) : MacBook, iPad ou iPhone selon l'écran. Jouée à chaque visite, sauf
+  // avec ?sans-intro dans l'adresse ou en arrivant par un lien vers une section (ex. …/#contact).
+  if (!/[?&]sans-intro\b/.test(location.search) && location.hash.length < 2) document.documentElement.classList.add('intro-on', 'ph-load');
+</script>
+<script nomodule>document.documentElement.classList.remove('intro-on', 'ph-load');</script>
+<link rel="stylesheet" href="assets/intro/intro.css">
+<script type="importmap">{ "imports": { "three": "./assets/vendor/three.min.js" } }</script>
+<link rel="modulepreload" href="assets/intro/intro.js">
+<link rel="modulepreload" href="assets/intro/device.js">
+<link rel="modulepreload" href="assets/vendor/three.min.js">
 <style>
   :root {
     --navy: #0F1E45;
@@ -261,7 +272,9 @@
   }
   .contact dd a:hover { text-decoration-color: var(--amber); }
   .site-footer { background: var(--navy); padding-bottom: 3rem; font-size: .9rem; color: #9AA6C4; }
-  .site-footer .wrap { padding-top: 1.5rem; border-top: 1px solid rgb(244 246 251 / .15); }
+  .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgb(244 246 251 / .15); }
+  .replay { text-decoration-color: rgb(154 166 196 / .4); text-underline-offset: 3px; transition: color var(--t-hover), text-decoration-color var(--t-hover); }
+  .replay:hover { color: var(--snow); text-decoration-color: var(--amber); }
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -271,7 +284,86 @@
 </head>
 <body>
 
+<!-- ═══════════ INTRO : MacBook, iPad ou iPhone → bureau → construction du site (assets/intro/) ═══════════ -->
+<div class="i-loader" id="iLoader" aria-hidden="true">
+  <div class="i-loader__mark">
+    <span class="i-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 17c2.4-7 4.8-7 7.2 0s4.8 7 7.2 0c1.6-4.6 3.2-5.6 5.6-3" fill="none" stroke="#FFB23F" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+    <span class="i-loader__brand" translate="no">William Edouard-Lanao</span>
+  </div>
+  <div class="i-loader__count" id="iLoaderCount">0</div>
+</div>
+
+<button class="i-skip" id="iSkip" type="button">Passer l’intro <span aria-hidden="true">↗</span></button>
+
+<section class="i-mac" id="iMac" aria-label="Introduction : connectez-vous à l’appareil">
+  <div class="i-mac__stage" id="iStage">
+    <div class="i-mac__bg" id="iBg"></div>
+    <div class="i-word-wrap" id="iWordWrap"><p class="i-word" id="iWord" aria-hidden="true" translate="no">William</p></div>
+    <canvas class="i-mac__canvas" id="iCanvas" aria-hidden="true"></canvas>
+    <div class="vscreen" id="vscreen">
+      <div class="wallpaper"></div>
+      <div class="menubar" aria-hidden="true">
+        <span class="mb-status" data-clock="status"></span>
+        <span class="menubar__logo"><svg viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M7 17c2.3-6.5 4.6-6.5 6.9 0s4.6 6.5 6.9 0c1.5-4.3 3-5.2 5.2-2.8" fill="none" stroke="#FFB23F" stroke-width="3" stroke-linecap="round"/></svg></span>
+        <b>Portfolio</b><span>Fichier</span><span>Édition</span><span>Présentation</span><span>Fenêtre</span><span>Aide</span>
+        <span class="menubar__right">
+          <svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.8 12.4a9.3 9.3 0 0 1 12.4 0M9.1 15.8a4.6 4.6 0 0 1 5.8 0"/><circle cx="12" cy="19" r=".9" fill="currentColor"/></svg>
+          <svg viewBox="0 0 28 24"><rect x="1.5" y="6.5" width="22" height="11" rx="3"/><rect x="4" y="9" width="14" height="6" rx="1.4" fill="currentColor" stroke="none"/><path d="M26 10.5v3"/></svg>
+          <span data-clock="bar"></span>
+        </span>
+      </div>
+      <div class="lock">
+        <p class="lock__date" data-clock="date"></p>
+        <p class="lock__time" data-clock="time"></p>
+        <div class="lock__user">
+          <img class="lock__avatar" src="assets/william.jpg" alt="" width="371" height="371" decoding="async">
+          <p class="lock__name" translate="no">William Edouard-Lanao</p>
+          <button class="lock__btn" id="loginBtn" type="button">Se connecter <span class="lock__arrow" aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <span class="notch" aria-hidden="true"></span>
+    </div>
+  </div>
+  <p class="i-brand i-chrome" style="--d:1.1s"><span class="i-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 17c2.4-7 4.8-7 7.2 0s4.8 7 7.2 0c1.6-4.6 3.2-5.6 5.6-3" fill="none" stroke="#FFB23F" stroke-width="2.2" stroke-linecap="round"/></svg></span><span translate="no">William Edouard-Lanao</span></p>
+  <p class="i-intro i-chrome" style="--d:1.25s"><strong>Portfolio</strong> — étudiant en 2e année de BTS CIEL au lycée Jean Rostand de Roubaix. Cybersécurité, informatique, électronique.</p>
+  <p class="i-side i-chrome" style="--d:1.35s" aria-hidden="true">Roubaix — BTS CIEL — 2025 / 2027</p>
+  <p class="i-hint i-chrome" style="--d:1.6s" aria-hidden="true">Connectez-vous pour entrer</p>
+</section>
+
+<section class="i-desk" id="iDesk" aria-label="Bureau">
+  <div class="wallpaper"></div>
+  <button class="folder" id="iFolder" type="button" aria-label="Ouvrir le dossier William Edouard-Lanao">
+    <span class="folder__icon" aria-hidden="true"><span class="folder__back"></span><span class="folder__paper"></span><span class="folder__front"></span></span>
+    <span class="folder__label" translate="no">William Edouard-Lanao</span>
+  </button>
+  <p class="desk__hint" aria-hidden="true">Ouvrez le dossier</p>
+</section>
+
+<div class="i-top" id="iTop" aria-hidden="true">
+  <div class="menubar">
+    <span class="mb-status" data-clock="status"></span>
+    <span class="menubar__logo"><svg viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M7 17c2.3-6.5 4.6-6.5 6.9 0s4.6 6.5 6.9 0c1.5-4.3 3-5.2 5.2-2.8" fill="none" stroke="#FFB23F" stroke-width="3" stroke-linecap="round"/></svg></span>
+    <b>Portfolio</b><span>Fichier</span><span>Édition</span><span>Présentation</span><span>Fenêtre</span><span>Aide</span>
+    <span class="menubar__right">
+      <svg viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.8 12.4a9.3 9.3 0 0 1 12.4 0M9.1 15.8a4.6 4.6 0 0 1 5.8 0"/><circle cx="12" cy="19" r=".9" fill="currentColor"/></svg>
+      <svg viewBox="0 0 28 24"><rect x="1.5" y="6.5" width="22" height="11" rx="3"/><rect x="4" y="9" width="14" height="6" rx="1.4" fill="currentColor" stroke="none"/><path d="M26 10.5v3"/></svg>
+      <span data-clock="bar"></span>
+    </span>
+  </div>
+  <div class="hud" id="iHud">
+    <p class="hud__title"><span>~/William Edouard-Lanao/</span><b>index.html</b></p>
+    <ol class="hud__log" id="iLog"></ol>
+    <p class="hud__count" id="iCount">0</p>
+    <div class="hud__bar"><i id="iBar"></i></div>
+  </div>
+</div>
+<p class="sr-only" id="iStatus" role="status" aria-live="polite"></p>
+<!-- ═══════════ FIN DE L'INTRO ═══════════ -->
+
 <a class="skip" href="#contenu">Aller au contenu</a>
+
+<div class="site-cam" id="siteCam">
+<div class="site" id="site">
 
 <nav class="nav" aria-label="Navigation principale">
   <div class="wrap">
@@ -286,7 +378,7 @@
   </div>
 </nav>
 
-<main id="contenu">
+<main id="contenu" tabindex="-1">
 <section class="hero" id="top">
   <canvas id="scope" aria-hidden="true"></canvas>
   <div class="wrap">
@@ -486,30 +578,40 @@
 </main>
 
 <footer class="site-footer">
-  <div class="wrap">© 2026 <span translate="no">William Edouard-Lanao</span></div>
+  <div class="wrap"><span>© 2026 <span translate="no">William Edouard-Lanao</span></span><a class="replay" href="./">Revoir l’intro</a></div>
 </footer>
+
+</div><!-- /.site -->
+</div><!-- /.site-cam -->
 
 <script>
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Avec l'intro (assets/intro/), le nom et l'oscilloscope démarrent à la fin de la construction du site.
+  const introOn = document.documentElement.classList.contains('intro-on');
 
-  /* ---------- Name scramble on load ---------- */
+  /* ---------- Name scramble ---------- */
   const glyphs = '01<>/{}[]#$%&*+=?';
-  document.querySelectorAll('[data-scramble]').forEach((el, row) => {
-    const text = el.textContent;
+  let scrambled = false;
+  const scramble = () => {
+    if (scrambled) return;
+    scrambled = true;
     if (reduce) return;
-    const start = performance.now() + row * 180;
-    const dur = 900;
-    const tick = now => {
-      const p = Math.max(0, Math.min(1, (now - start) / dur));
-      const settled = Math.floor(p * text.length);
-      el.textContent = [...text].map((ch, i) =>
-        i < settled || ch === '-' ? ch : glyphs[(Math.random() * glyphs.length) | 0]
-      ).join('');
-      if (p < 1) requestAnimationFrame(tick); else el.textContent = text;
-    };
-    requestAnimationFrame(tick);
-  });
+    document.querySelectorAll('[data-scramble]').forEach((el, row) => {
+      const text = el.textContent;
+      const start = performance.now() + row * 180;
+      const dur = 900;
+      const tick = now => {
+        const p = Math.max(0, Math.min(1, (now - start) / dur));
+        const settled = Math.floor(p * text.length);
+        el.textContent = [...text].map((ch, i) =>
+          i < settled || ch === '-' ? ch : glyphs[(Math.random() * glyphs.length) | 0]
+        ).join('');
+        if (p < 1) requestAnimationFrame(tick); else el.textContent = text;
+      };
+      requestAnimationFrame(tick);
+    });
+  };
 
   /* ---------- Oscilloscope trace ---------- */
   const hero = document.querySelector('.hero');
@@ -526,15 +628,16 @@
 
   // Every layout read happens here, on resize only.
   // The trace runs in the gap between the name and the intro text.
+  // Offsets (not getBoundingClientRect) so it stays right while the intro shows the page in 3D.
   const resize = () => {
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = cv.clientWidth; H = cv.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const r = hero.getBoundingClientRect();
-    heroTop = r.top + scrollY;
-    const a = h1.getBoundingClientRect().bottom - r.top;
-    const b = lede.getBoundingClientRect().top - r.top;
+    const wrap = h1.offsetParent;
+    heroTop = hero.getBoundingClientRect().top + scrollY;
+    const a = wrap.offsetTop + h1.offsetTop + h1.offsetHeight;
+    const b = wrap.offsetTop + lede.offsetTop;
     mid = (a + b) / 2;
     room = (b - a) / 2 - 10;
   };
@@ -587,13 +690,11 @@
     if (v !== shownA) roA.textContent = shownA = v;
   };
 
-  const redraw = () => { resize(); if (!running) draw(); };
-  let running = false;
+  let running = false, enabled = false;
+  const redraw = () => { resize(); if (!running && enabled) draw(); };
   resize();
   addEventListener('resize', redraw);
   document.fonts && document.fonts.ready.then(redraw);
-
-  if (reduce) { progress = 1; draw(); return; }
 
   // The trace moves while it draws in, and while someone moves the pointer over it.
   // It settles and stops 4 s after the last movement, so it never loops on its own.
@@ -610,9 +711,17 @@
     else { running = false; last = 0; }
   };
   const start = () => {
-    if (running || !visible) return;
+    if (running || !visible || !enabled || reduce) return;
     running = true;
     requestAnimationFrame(loop);
+  };
+  const startScope = () => {
+    if (enabled) return;
+    enabled = true;
+    resize();
+    if (reduce) { progress = 1; draw(); return; }
+    lastInput = performance.now();
+    start();
   };
 
   hero.addEventListener('pointermove', e => {
@@ -630,7 +739,17 @@
     visible = e.isIntersecting;
     if (visible) start();
   }).observe(hero);
-  start();
+
+  // Called by the intro during the build; boot() starts whatever has not started yet.
+  window.siteHero = { scramble, startScope, boot() { scramble(); startScope(); } };
+  if (!introOn) window.siteHero.boot();
+  else setTimeout(() => {
+    // Safety net: if the intro script never ran, show the site anyway.
+    if (window.__intro) return;
+    document.documentElement.classList.remove('intro-on', 'ph-load');
+    window.siteHero.boot();
+    dispatchEvent(new Event('site:ready'));
+  }, 10000);
 })();
 
 /* ---------- Language meters fill when scrolled into view ---------- */
@@ -641,11 +760,16 @@
     const bar = m.querySelector('i');
     bar.style.transform = `translateX(${bar.dataset.level - 100}%)`;
   };
-  if (!('IntersectionObserver' in window)) return meters.forEach(fill);
-  const io = new IntersectionObserver(entries => entries.forEach(e => {
-    if (e.isIntersecting) { fill(e.target); io.unobserve(e.target); }
-  }), { threshold: .6 });
-  meters.forEach(m => io.observe(m));
+  const observe = () => {
+    if (!('IntersectionObserver' in window)) return meters.forEach(fill);
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { fill(e.target); io.unobserve(e.target); }
+    }), { threshold: .6 });
+    meters.forEach(m => io.observe(m));
+  };
+  // With the intro, wait until the page is back to normal (the build fills them briefly).
+  if (document.documentElement.classList.contains('intro-on')) addEventListener('site:ready', observe, { once: true });
+  else observe();
 })();
 
 /* ---------- Highlight the section in view in the nav ---------- */
@@ -683,5 +807,6 @@
 /* Lets a tap trigger the :active state (passion icons) in iOS Safari. */
 document.addEventListener('touchstart', () => {}, { passive: true });
 </script>
+<script type="module" src="assets/intro/intro.js"></script>
 </body>
 </html>
