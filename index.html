@@ -298,7 +298,6 @@
 <section class="i-mac" id="iMac" aria-label="Introduction : connectez-vous à l’appareil">
   <div class="i-mac__stage" id="iStage">
     <div class="i-mac__bg" id="iBg"></div>
-    <div class="i-word-wrap" id="iWordWrap"><p class="i-word" id="iWord" aria-hidden="true" translate="no">William</p></div>
     <canvas class="i-mac__canvas" id="iCanvas" aria-hidden="true"></canvas>
     <div class="vscreen" id="vscreen">
       <div class="wallpaper"></div>
@@ -318,6 +317,10 @@
         <div class="lock__user">
           <img class="lock__avatar" src="assets/william.jpg" alt="" width="371" height="371" decoding="async">
           <p class="lock__name" translate="no">William Edouard-Lanao</p>
+          <div class="lock__fields" aria-hidden="true">
+            <span class="lock__field" id="loginUser"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.9 3.7-6 7.2-6s6.3 2.1 7.2 6"/></svg><span class="lock__val"></span><i class="lock__caret"></i><span class="lock__ph">Identifiant</span></span>
+            <span class="lock__field" id="loginPass"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.4"/><path d="M8.3 10.5V7.8a3.7 3.7 0 0 1 7.4 0v2.7"/></svg><span class="lock__val"></span><i class="lock__caret"></i><span class="lock__ph">Mot de passe</span></span>
+          </div>
           <button class="lock__btn" id="loginBtn" type="button">Se connecter <span class="lock__arrow" aria-hidden="true">→</span></button>
         </div>
       </div>

@@ -6,6 +6,7 @@
 //  - onFrame(quad) : à chaque image, les 4 coins de la dalle en pixels ;
 //                    intro.js y « colle » l'écran HTML (#vscreen) avec un matrix3d
 //  - dive(ms)      : la caméra plonge face à la dalle jusqu'à ce qu'elle couvre tout l'écran
+//                    (dive(ms, null, 0.6) : elle s'en rapproche seulement, pour lire la saisie)
 import {
   WebGLRenderer, Scene, PerspectiveCamera, PMREMGenerator, RoomEnvironment, ACESFilmicToneMapping,
   Group, Mesh, InstancedMesh, Object3D, Shape, ExtrudeGeometry, ShapeGeometry, PlaneGeometry, BoxGeometry,
@@ -129,15 +130,21 @@ export function createDevice({ kind = 'mac', portrait = false, canvas, onFrame =
   }
 
   /** Pose finale de la plongée : face à la dalle, qui couvre exactement l'écran. */
-  function diveTarget() {
+  function diveTarget(amount = 1, from = null) {
     const { center, up, normal } = screenFrame();
     const t = Math.tan((camera.fov * DEG) / 2);
     const D = spec.display;
     const d = Math.min(D.h / (2 * t), D.w / (2 * t * camera.aspect)) * 0.985;
     const pos = center.clone().addScaledVector(normal, d);
     const q = new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(pos, center, up));
-    return { pos, q };
+    if (amount >= 1 || !from) return { pos, q };
+    // à mi-chemin : la caméra se rapproche de l'écran sans y entrer
+    return {
+      pos: from.pos.clone().lerp(pos, amount),
+      q: from.q.clone().slerp(q, amount),
+    };
   }
+  const pose = () => ({ pos: camera.position.clone(), q: camera.quaternion.clone() });
 
   function tick(now) {
     const dt = last ? Math.min(now - last, 64) : 16;
@@ -169,10 +176,13 @@ export function createDevice({ kind = 'mac', portrait = false, canvas, onFrame =
     const dW = spec.fit.w / 2 / (t * camera.aspect * f.w);
     const dH = spec.fit.h / 2 / (t * f.h);
     baseDist = Math.max(dW, dH);
-    if (dive?.done) {
-      const to = diveTarget();
-      camera.position.copy(to.pos);
-      camera.quaternion.copy(to.q);
+    if (dive) {
+      if (dive.amount < 1) { restPose(performance.now(), 16); camera.updateMatrixWorld(); dive.from = pose(); }
+      dive.to = diveTarget(dive.amount, dive.from);
+      if (dive.done) {
+        camera.position.copy(dive.to.pos);
+        camera.quaternion.copy(dive.to.q);
+      }
     }
   }
   resize();
@@ -207,14 +217,12 @@ export function createDevice({ kind = 'mac', portrait = false, canvas, onFrame =
     setPointer: (x, y) => { ptr.x = clamp(x, -0.5, 0.5); ptr.y = clamp(y, -0.5, 0.5); },
     anchors,
     resize,
-    dive(ms, onProgress) {
+    /** Plongée vers l'écran ; amount < 1 s'arrête en chemin (rapprochement pendant la saisie). */
+    dive(ms, onProgress, amount = 1) {
       return new Promise((resolve) => {
         camera.updateMatrixWorld();
-        dive = {
-          t0: performance.now(), ms, onProgress, resolve,
-          from: { pos: camera.position.clone(), q: camera.quaternion.clone() },
-          to: diveTarget(),
-        };
+        const from = pose();
+        dive = { t0: performance.now(), ms, onProgress, resolve, amount, from, to: diveTarget(amount, from) };
       });
     },
     start() { if (!running) { running = true; last = 0; renderer.setAnimationLoop(tick); } },

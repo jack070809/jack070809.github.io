@@ -1,6 +1,7 @@
 // Intro du portfolio (MacBook sur ordinateur, iPad sur tablette, iPhone sur téléphone) :
 //   chargement (compteur 0 → 100)
-//   → MacBook en 3D, couvercle qui s'ouvre, écran de connexion (un simple bouton)
+//   → MacBook en 3D, couvercle qui s'ouvre, écran de connexion : au clic sur « Se connecter »,
+//     l'identifiant et le mot de passe se tapent tout seuls (aucune vraie authentification)
 //   → la caméra plonge dans l'écran, qui passe en plein écran : le bureau et le dossier « William Edouard-Lanao »
 //   → clic sur le dossier : la page se construit en 5 s (plan + blocs qui tombent + caméra qui se redresse)
 //   → le site normal, prêt à être parcouru.
@@ -19,8 +20,9 @@ const BUILD_MS = 5000; // durée de la construction du site
 
 const el = {
   loader: $('#iLoader'), count: $('#iLoaderCount'), skip: $('#iSkip'),
-  mac: $('#iMac'), stage: $('#iStage'), bg: $('#iBg'), wordWrap: $('#iWordWrap'), word: $('#iWord'),
+  mac: $('#iMac'), stage: $('#iStage'), bg: $('#iBg'),
   canvas: $('#iCanvas'), vscreen: $('#vscreen'), notch: $('#vscreen .notch'),
+  loginUser: $('#loginUser'), loginPass: $('#loginPass'), loginBtn: $('#loginBtn'),
   desk: $('#iDesk'), folder: $('#iFolder'), top: $('#iTop'), hud: $('#iHud'),
   log: $('#iLog'), hudCount: $('#iCount'), bar: $('#iBar'), status: $('#iStatus'),
   cam: $('#siteCam'), site: $('#site'),
@@ -143,34 +145,11 @@ function setScreen(v) {
 }
 
 // ─────────────────────────────────────────────────────────────
-//  Le grand mot derrière le portable
+//  Sol sombre sous l'appareil : sa ligne d'horizon suit le pied de l'appareil
 // ─────────────────────────────────────────────────────────────
-function splitWord() {
-  const text = el.word.textContent.trim();
-  el.word.textContent = '';
-  [...text].forEach((ch, i) => {
-    const s = document.createElement('span');
-    s.className = 'ch';
-    s.style.setProperty('--i', i);
-    s.textContent = ch;
-    el.word.append(s);
-  });
-}
-
-function layoutWord() {
+function layoutStage() {
   if (!dev) return;
-  const vw = innerWidth, vh = innerHeight;
-  el.word.style.fontSize = '100px';
-  const w100 = el.word.getBoundingClientRect().width || 600;
-  el.word.style.fontSize = '';
-  const a = dev.anchors();
-  // le bas des lettres passe juste sous le haut du couvercle : le portable « mord » dans le mot
-  const maxCap = Math.max(24, a.lidTop.y - 70) / 0.78;
-  const size = Math.min((vw * 0.9 * 100) / w100, vh * 0.34, maxCap / 0.72);
-  const cap = size * 0.72;
-  el.mac.style.setProperty('--word-size', `${size.toFixed(1)}px`);
-  el.mac.style.setProperty('--word-bottom', `${(a.lidTop.y + cap * 0.22).toFixed(1)}px`);
-  el.mac.style.setProperty('--horizon', `${a.hinge.y.toFixed(1)}px`);
+  el.mac.style.setProperty('--horizon', `${dev.anchors().hinge.y.toFixed(1)}px`);
 }
 
 function onPointer(e) {
@@ -178,13 +157,12 @@ function onPointer(e) {
   const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
   dev?.setPointer(nx, ny);
   el.bg.style.transform = `translate3d(${(-nx * 12).toFixed(1)}px, ${(-ny * 6).toFixed(1)}px, 0)`;
-  el.wordWrap.style.transform = `translate3d(${(-nx * 26).toFixed(1)}px, ${(-ny * 13).toFixed(1)}px, 0)`;
 }
 
 function onResize() {
   if (finished) return;
   sizeScreen();
-  if (dev && !html.classList.contains('ph-build')) { dev.resize(); layoutWord(); }
+  if (dev && !html.classList.contains('ph-build')) { dev.resize(); layoutStage(); }
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -219,7 +197,7 @@ async function load() {
 
 // ─────────────────────────────────────────────────────────────
 //  2. Apparition : l'image s'ouvre depuis le bas avec un flash, le couvercle s'ouvre,
-//     l'écran s'allume, les lettres du mot montent une à une
+//     l'écran s'allume
 // ─────────────────────────────────────────────────────────────
 async function reveal() {
   if (!dev) {
@@ -230,7 +208,7 @@ async function reveal() {
     setScreen(1);
     return;
   }
-  layoutWord();
+  layoutStage();
   if (reduced) {
     dev.setIntro(1); dev.setOpen(1); setScreen(1);
     dev.start();
@@ -267,18 +245,67 @@ function waitClick(target) {
   });
 }
 
+// Au clic sur « Se connecter » : l'identifiant et le mot de passe se tapent tout seuls.
+// Rien n'est vérifié ni envoyé : c'est un décor, le mot de passe n'est que des points.
+const LOGIN = 'william';
+const PASSWORD = '•'.repeat(8);
+const LEAN = { mac: 0.6, tablet: 0.55, phone: 0.6 }; // part du chemin vers l'écran pendant la saisie
+
+async function typeInto(field, text) {
+  const val = $('.lock__val', field);
+  field.classList.add('is-active', 'is-typing');
+  for (const ch of text) {
+    if (aborted) return;
+    val.textContent += ch;
+    field.classList.add('has-value');
+    await wait(24 + Math.random() * 30); // rythme irrégulier, comme une vraie frappe (rapide)
+  }
+  field.classList.remove('is-typing');
+}
+
+async function signIn() {
+  el.vscreen.classList.add('is-signing');
+  el.status.textContent = 'Saisie de l’identifiant et du mot de passe…';
+  if (reduced) {
+    for (const [f, t] of [[el.loginUser, LOGIN], [el.loginPass, PASSWORD]]) {
+      $('.lock__val', f).textContent = t;
+      f.classList.add('has-value');
+    }
+    return;
+  }
+  el.mac.classList.add('is-signing');
+  // la caméra se rapproche de l'écran pour qu'on lise la saisie
+  const lean = dev ? dev.dive(750 / SPEED, null, LEAN[DEVICE]) : Promise.resolve();
+  el.loginUser.classList.add('is-active');
+  await wait(130);
+  await typeInto(el.loginUser, LOGIN);
+  await wait(110);
+  if (aborted) return;
+  el.loginUser.classList.remove('is-active');
+  el.loginPass.classList.add('is-active');
+  await wait(60);
+  await typeInto(el.loginPass, PASSWORD);
+  await wait(130);
+  if (aborted) return;
+  el.loginPass.classList.remove('is-active');
+  el.loginBtn.classList.add('is-press'); // le bouton s'enfonce
+  await wait(110);
+  el.loginBtn.classList.remove('is-press');
+  await lean;
+}
+
 async function enterComputer() {
   html.classList.replace('ph-mac', 'ph-dive');
   el.vscreen.classList.add('is-unlocking');
   el.status.textContent = 'Connexion…';
-  await wait(reduced ? 0 : 450);
+  await wait(reduced ? 0 : 260);
   el.vscreen.classList.replace('is-unlocking', 'is-unlocked');
   if (!dev || reduced) {
     await wait(reduced ? 200 : 800);
   } else {
-    await wait(280);
+    await wait(90);
     if (aborted) return;
-    await dev.dive(1500 / SPEED, (p) => { el.notch.style.opacity = (1 - seg(p, 0.5, 0.92)).toFixed(3); });
+    await dev.dive(950 / SPEED, (p) => { el.notch.style.opacity = (1 - seg(p, 0.5, 0.92)).toFixed(3); });
   }
   if (aborted) return;
   html.classList.replace('ph-dive', 'ph-desk');
@@ -551,7 +578,6 @@ async function main() {
   clock();
   setInterval(clock, 5000);
   sizeScreen();
-  splitWord();
   el.skip.addEventListener('click', skip);
   window.addEventListener('keydown', onKey);
 
@@ -565,6 +591,8 @@ async function main() {
   if (aborted) return;
   el.status.textContent = `Écran de connexion de l'${NAMES[DEVICE]} : ${coarse ? 'touchez' : 'cliquez sur'} « Se connecter ».`;
   await waitClick(el.vscreen);
+  if (aborted) return;
+  await signIn();
   if (aborted) return;
   await enterComputer();
   if (aborted) return;
