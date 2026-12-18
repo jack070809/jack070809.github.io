@@ -224,7 +224,6 @@
     font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; font-variation-settings: "wdth" 110;
     line-height: 1.25;
   }
-  .skills li small { font-size: .95rem; font-weight: 400; color: var(--muted); font-variation-settings: "wdth" 100; margin-left: .35rem; }
 
   .langs { margin-top: 4rem; display: grid; gap: 1.75rem; max-width: 44rem; }
   .lang__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .55rem; }
@@ -244,8 +243,9 @@
 
   /* Passions */
   /* Même traitement que Compétences : les noms en grand, l'icône à côté, un filet entre les lignes */
-  .passions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; list-style: none; }
-  @media (max-width: 640px) { .passions { grid-template-columns: 1fr; } }
+  .passions { display: flex; flex-wrap: wrap; column-gap: 2.5rem; list-style: none; }
+  .passions > li { flex: 1 1 auto; }
+  @media (max-width: 640px) { .passions > li { flex-basis: 100%; } }
   .passion {
     display: flex; align-items: center; gap: 1.1rem; padding: 1.1rem 0;
     border-bottom: 1px solid var(--rule); cursor: default; /* filet sous chaque ligne, comme les listes d’À propos */
@@ -436,7 +436,7 @@
             <ul>
               <li>Curiosité <span>la cryptographie, choisie comme sujet de grand oral</span></li>
               <li>Gestion du stress <span>la caisse chez Castorama</span></li>
-              <li>Sens de l’organisation <span>des événements locaux organisés en stage</span></li>
+              <li>Sens de l’organisation</li>
             </ul>
           </div>
           <div>
@@ -464,6 +464,13 @@
           </div>
         </li>
         <li>
+          <div class="t-date">Mai – juil. 2026<span class="t-kind">Expérience</span></div>
+          <div class="t-body">
+            <h3>Stage de 1re année de <span translate="no">BTS CIEL</span></h3>
+            <p class="t-where"><span translate="no">ACKnowledge</span></p>
+          </div>
+        </li>
+        <li>
           <div class="t-date">Sept. 2025<span class="t-kind">Expérience</span></div>
           <div class="t-body">
             <h3>Hôte de caisse</h3>
@@ -485,17 +492,6 @@
             </blockquote>
           </div>
         </li>
-        <li>
-          <div class="t-date">Déc. 2021<span class="t-kind">Expérience</span></div>
-          <div class="t-body">
-            <h3>Stage d’observation de troisième</h3>
-            <p class="t-where">Supermarché <span translate="no">Match</span>, Villeneuve d’Ascq</p>
-            <ul>
-              <li>Découverte du fonctionnement d’un supermarché</li>
-              <li>Aide à la logistique et à l’organisation d’événements locaux</li>
-            </ul>
-          </div>
-        </li>
       </ol>
     </div>
   </section>
@@ -507,15 +503,15 @@
         <div class="skills">
           <div>
             <h3>Programmation</h3>
-            <ul translate="no"><li>Python</li><li>PHP</li></ul>
+            <ul translate="no"><li>Python</li><li>PHP</li><li>Java</li><li>C++, C#</li></ul>
           </div>
           <div>
             <h3>Web et données</h3>
             <ul translate="no"><li>HTML, CSS</li><li>SQL</li></ul>
           </div>
           <div>
-            <h3>Systèmes</h3>
-            <ul><li><span translate="no">Linux</span><small>débutant</small></li></ul>
+            <h3>Systèmes et réseaux</h3>
+            <ul translate="no"><li>Linux</li><li>CCNA1</li></ul>
           </div>
         </div>
 
@@ -531,8 +527,8 @@
             <div class="scale" aria-hidden="true"><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span><span>C2</span></div>
           </div>
           <div class="lang">
-            <div class="lang__head"><strong>Italien</strong><span>A2</span></div>
-            <div class="meter" role="img" aria-label="Italien : niveau A2"><i data-level="33.3"></i></div>
+            <div class="lang__head"><strong>Italien</strong><span>A1</span></div>
+            <div class="meter" role="img" aria-label="Italien : niveau A1"><i data-level="16.7"></i></div>
             <div class="scale" aria-hidden="true"><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span><span>C2</span></div>
           </div>
         </div>
@@ -560,14 +556,6 @@
             <path d="M44 5l6 6"/>
           </svg>
           <span>Guitare</span>
-        </li>
-        <li class="passion">
-          <svg viewBox="0 0 56 56" aria-hidden="true">
-            <g class="spin"><circle cx="13" cy="36" r="10"/><path d="M13 26v20M3 36h20"/></g>
-            <g class="spin"><circle cx="43" cy="36" r="10"/><path d="M43 26v20M33 36h20"/></g>
-            <path d="M13 36l9-16h16l5 16M22 20l9 16h12M30 14h6l2 6M20 16h6"/>
-          </svg>
-          <span>Vélo</span>
         </li>
         <li class="passion">
           <svg viewBox="0 0 56 56" aria-hidden="true">
@@ -799,11 +787,11 @@
   const links = new Map([...list.querySelectorAll('a')].map(a => [a.hash.slice(1), a]));
   const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const inBand = new Set();
-  let atEnd = false, current;
+  let atEnd = false, picked = null, current;
 
   const update = () => {
     // The contact section is short: once the footer shows, it is the section in view.
-    const id = atEnd ? 'contact' : [...inBand].at(-1);
+    const id = picked || (atEnd ? 'contact' : [...inBand].at(-1));
     if (id === current) return;
     current = id;
     links.forEach((a, key) => key === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
@@ -822,6 +810,14 @@
 
   new IntersectionObserver(([e]) => { atEnd = e.isIntersecting; update(); })
     .observe(document.querySelector('.site-footer'));
+
+  // A clicked link stays highlighted until the visitor scrolls: short sections can't always reach the band.
+  list.addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (a) { picked = a.hash.slice(1); update(); }
+  });
+  ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(type =>
+    addEventListener(type, () => { if (picked) { picked = null; update(); } }, { passive: true }));
 })();
 
 /* Lets a tap trigger the :active state (passion icons) in iOS Safari. */
